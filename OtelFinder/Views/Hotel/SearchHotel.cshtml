@@ -1,0 +1,37 @@
+﻿@model List<OtelFinder.Models.HotelListViewModel.Hotel>
+@{
+    ViewData["Title"] = "Otel Arama Sonuçları";
+}
+
+<h2>Otel Arama Sonuçları</h2>
+
+@if (Model == null || !Model.Any())
+{
+    <p>Sonuç bulunamadı.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            var photoUrl = item?.property?.photoUrls?.FirstOrDefault();
+            var imageUrl = !string.IsNullOrEmpty(photoUrl) ? photoUrl.Replace("square60", "square480") : Url.Content("~/images/default.jpg");
+            var hotelName = item?.property?.name ?? "Bilinmeyen Otel";
+            var priceValue = item?.property?.priceBreakdown?.excludedPrice?.value ?? item?.property?.priceBreakdown?.grossPrice?.value;
+            var priceDisplay = priceValue != null ? priceValue.Value.ToString("0") + " $" : "Fiyat Yok";
+            var accessibilityLabel = item?.accessibilityLabel ?? "Açıklama yok";
+
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <img src="@imageUrl" class="card-img-top" alt="Otel Resmi">
+                    <div class="card-body">
+                        <h5 class="card-title">@hotelName</h5>
+                        <p class="card-text">@accessibilityLabel</p>
+                        <p><strong>@priceDisplay</strong></p>
+                        <a href="@Url.Action("HotelDetails", "Hotel", new { hotelName = hotelName, imageUrl = imageUrl, label = accessibilityLabel, price = priceValue?.ToString("0") ?? "0" })" class="btn btn-primary">Detaylar</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
